@@ -158,7 +158,7 @@ a.ik{text-decoration:none}
 </div>
 
 <script>
-const JILDLAR = [{"k": "jild1", "nom": "1-jild", "darslar": "1–20-darslar", "rang": "#2a63d4", "n": 28}, {"k": "jild2", "nom": "2-jild", "darslar": "21–44-darslar", "rang": "#14916a", "n": 15}];
+const JILDLAR = [{"k": "jild1", "nom": "1-jild", "darslar": "2-dars", "rang": "#2a63d4", "n": 12, "f0": 17, "s": 0}, {"k": "jild2", "nom": "2-jild", "darslar": "22-dars", "rang": "#14916a", "n": 6, "f0": 10, "s": 1}];
 const T = 720;                                  // varaq aylanişi, ms
 const $ = id => document.getElementById(id);
 const kitob = $("kitob"), varaq = $("varaq"), betCh = $("betCh"), betOn = $("betOn");
@@ -166,8 +166,9 @@ let J = JILDLAR[0], bet = 1, ikki = true, band = false;
 const pad = n => String(n).padStart(3, "0");
 const src = (n, e) => n ? `${J.k}/${e ? "e" : ""}${pad(n)}.webp` : "";
 
-// yoyilmalar: [0,1], [2,3], [4,5] …  (muqova kabi 1-bet ongda yolğiz)
-const yoy = n => n <= 1 ? [0, 1] : [n - (n % 2), n - (n % 2) + 1 <= J.n ? n - (n % 2) + 1 : 0];
+// yoyilmalar: [0,1], [2,3], [4,5] …  (muqova kabi 1-bet ongda yolğiz). J.s = 1 – 1-bet çap tomonda (kitobda juft raqamli bet)
+const yoy = n => { const v = n + (J.s || 0); if (v <= 1) return [0, n]; const a = v - (v % 2) - (J.s || 0); return [a >= 1 ? a : 0, a + 1 <= J.n ? a + 1 : 0]; };
+const F = n => n ? n + (J.f0 || 1) - 1 : 0;     // kitobdagi bet raqami
 const joriy = () => ikki ? yoy(bet) : [bet];
 
 function qoy(el, n) {
@@ -175,7 +176,7 @@ function qoy(el, n) {
   el.classList.toggle("bosh-bet", !n);
   if (!n) { img.removeAttribute("src"); img.style.visibility = "hidden"; return; }
   img.style.visibility = ""; if (img.getAttribute("src") !== src(n)) img.src = src(n);
-  img.alt = `${n}-bet`;
+  img.alt = `${F(n)}-bet`;
 }
 
 function olcham() {
@@ -199,11 +200,12 @@ function chiz() {
     kitob.style.transform = !a ? `translateX(${-w / 2}px)` : !b ? `translateX(${w / 2}px)` : "";
   } else { qoy(betCh, bet); betOn.style.display = "none"; kitob.style.transform = ""; }
   betOn.style.display = ikki ? "" : "none";
-  const matn = ikki ? (a && b ? `${a}–${b}` : `${a || b}`) : `${bet}`;
-  $("belgiT").textContent = `${matn} / ${J.n}`;
-  $("belgiP").textContent = `${matn} / ${J.n}`;
+  const matn = ikki ? (a && b ? `${F(a)}–${F(b)}` : `${F(a || b)}`) : `${F(bet)}`;
+  const jami = J.f0 > 1 ? `${F(1)}–${F(J.n)}` : `${J.n}`;
+  $("belgiT").textContent = `${matn} / ${jami}`;
+  $("belgiP").textContent = `${matn} / ${jami}`;
   $("surgi").max = J.n; $("surgi").value = bet;
-  $("oldT").disabled = bet <= 1;
+  $("oldT").disabled = ikki ? !(a > 1) : bet <= 1;
   $("keyT").disabled = ikki ? !(b && b < J.n) : bet >= J.n;
   history.replaceState(null, "", `#${J.k}/${bet}`);
   oldindan();
@@ -279,7 +281,7 @@ function eskizOch() {
   const jr = new Set(joriy());
   for (let n = 1; n <= J.n; n++) {
     const b = document.createElement("button");
-    b.innerHTML = `<img loading="lazy" src="${src(n, 1)}" alt=""><span>${n}</span>`;
+    b.innerHTML = `<img loading="lazy" src="${src(n, 1)}" alt=""><span>${F(n)}</span>`;
     if (jr.has(n)) b.classList.add("joriy");
     b.onclick = () => { yop(); kel(n); };
     p.appendChild(b);
@@ -290,7 +292,7 @@ function eskizOch() {
 function zoomOch(n) {
   const ichi = $("zoomIchi"); ichi.innerHTML = "";
   const ls = n ? [n] : joriy().filter(Boolean);
-  ls.forEach(k => { const i = new Image(); i.src = src(k); i.alt = `${k}-bet`; ichi.appendChild(i); });
+  ls.forEach(k => { const i = new Image(); i.src = src(k); i.alt = `${F(k)}-bet`; ichi.appendChild(i); });
   $("zoom").classList.toggle("ikki", ls.length > 1 && innerWidth >= 900);
   $("zoom").classList.add("ochiq"); $("zoom").scrollTo(0, 0);
 }
