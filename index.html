@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="uz-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arab tili fonetikasi – ichki dizayn</title>
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --fon:#e9e6e0; --fon2:#dcd8d0; --siyoh:#1f2430; --xira:#575b64; --chiziq:rgba(31,36,48,.12);
+  --acc:#2a63d4; --bar:56px; --past:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--fon);color:var(--siyoh);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(120% 90% at 50% 45%,#f1eee9 0%,#ebe8e2 45%,#e2ded7 75%,#d9d4cc 100%)}
+img:not([src]){visibility:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+
+/* tepa panel */
+.bar{position:fixed;inset:0 0 auto 0;height:var(--bar);display:flex;align-items:center;gap:16px;padding:0 20px;z-index:20}
+.nom{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.nom b{font-size:15px;font-weight:600;white-space:nowrap}
+.nom span{font-size:12px;color:var(--xira);white-space:nowrap}
+.jildlar{display:flex;background:rgba(255,255,255,.55);border:1px solid var(--chiziq);border-radius:999px;padding:3px;gap:2px}
+.jildlar button{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--xira);transition:background .2s,color .2s}
+.jildlar button[aria-pressed="true"]{background:var(--acc);color:#fff}
+.bosh{flex:1}
+.belgi{font-size:13px;color:var(--xira);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tugmalar{display:flex;gap:4px}
+.ik{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--siyoh);transition:background .15s}
+.ik:hover{background:rgba(255,255,255,.6)}
+.ik svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+a.ik{text-decoration:none}
+
+/* kitob */
+.sahna{position:fixed;z-index:1;inset:var(--bar) 0 var(--past) 0;display:grid;place-items:center;perspective:2600px}
+.kitob{position:relative;transform-style:preserve-3d}
+.bet{position:absolute;top:0;width:var(--w);height:var(--h);background:#fff;overflow:hidden}
+.bet img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.bet.bosh-bet{background:transparent}
+.bet.chap{left:0;box-shadow:-10px 14px 28px -12px rgba(40,32,20,.35),0 2px 6px rgba(40,32,20,.10)}
+.bet.ong{left:var(--w);box-shadow:10px 14px 28px -12px rgba(40,32,20,.35),0 2px 6px rgba(40,32,20,.10)}
+.bet.bosh-bet{box-shadow:none}
+.bet.chap::after,.bet.ong::after{content:"";position:absolute;inset:0;pointer-events:none}
+.bet.chap::after{background:linear-gradient(to left,rgba(0,0,0,.10),rgba(0,0,0,.035) 3%,rgba(0,0,0,0) 9%)}
+.bet.ong::after{background:linear-gradient(to right,rgba(0,0,0,.10),rgba(0,0,0,.035) 3%,rgba(0,0,0,0) 9%)}
+.bet.bosh-bet::after{display:none}
+.yakka .bet{left:0!important;box-shadow:0 14px 30px -12px rgba(40,32,20,.35),0 2px 6px rgba(40,32,20,.10)}
+.yakka .bet::after{display:none}
+
+/* aylanayotgan varaq */
+.varaq{position:absolute;top:0;width:var(--w);height:var(--h);transform-style:preserve-3d;display:none;z-index:5}
+.varaq.ong{left:var(--w);transform-origin:left center}
+.varaq.chap{left:0;transform-origin:right center}
+.yuz{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;overflow:hidden}
+.yuz img{width:100%;height:100%;display:block}
+.yuz.orqa{transform:rotateY(180deg)}
+.yuz::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity var(--t) ease}
+.varaq.ong .yuz.old::after{background:linear-gradient(to left,rgba(0,0,0,.28),rgba(0,0,0,0) 60%)}
+.varaq.ong .yuz.orqa::after{background:linear-gradient(to right,rgba(0,0,0,.25),rgba(0,0,0,0) 60%)}
+.varaq.chap .yuz.old::after{background:linear-gradient(to right,rgba(0,0,0,.28),rgba(0,0,0,0) 60%)}
+.varaq.chap .yuz.orqa::after{background:linear-gradient(to left,rgba(0,0,0,.25),rgba(0,0,0,0) 60%)}
+.varaq.yur .yuz::after{opacity:1}
+
+/* yon strelkalar */
+.str{position:fixed;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.7);border:1px solid var(--chiziq);z-index:15;transition:opacity .2s,background .15s}
+.str:hover{background:#fff}
+.str svg{width:22px;height:22px;fill:none;stroke:var(--siyoh);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.str.ch{left:20px}.str.on{right:20px}
+.str[disabled]{opacity:0;pointer-events:none}
+
+/* past panel */
+.past{position:fixed;inset:auto 0 0 0;height:var(--past);display:flex;align-items:center;justify-content:center;gap:14px;padding:0 24px;z-index:20}
+.past input{width:min(520px,60vw);accent-color:var(--acc)}
+.past .belgi{min-width:64px;text-align:center}
+
+/* eskizlar */
+.qatlam{position:fixed;inset:0;z-index:40;display:none}
+.qatlam.ochiq{display:block}
+.eskiz{background:rgba(233,230,224,.97);overflow:auto;padding:76px 28px 40px}
+.eskiz .sar{position:fixed;top:0;left:0;right:0;height:var(--bar);display:flex;align-items:center;padding:0 20px;gap:12px;background:rgba(233,230,224,.92);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:2}
+.eskiz .sar b{font-size:15px;font-weight:600;flex:1}
+.panjara{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:22px 18px;max-width:1200px;margin:0 auto}
+.panjara button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--xira)}
+.panjara img{width:100%;aspect-ratio:210/297;background:#fff;box-shadow:0 4px 14px -6px rgba(40,32,20,.35);border-radius:2px;outline:2px solid transparent;outline-offset:3px;transition:outline-color .15s}
+.panjara button:hover img{outline-color:var(--chiziq)}
+.panjara button.joriy img{outline-color:var(--acc)}
+.panjara button.joriy{color:var(--siyoh);font-weight:600}
+
+/* kattalashtirish */
+.zoom{background:rgba(24,26,32,.94);overflow:auto;-webkit-overflow-scrolling:touch}
+.zoom .ichi{display:flex;justify-content:center;gap:16px;padding:64px 16px 40px;min-width:max-content}
+.zoom img{width:min(1240px,92vw);height:auto;background:#fff;display:block}
+.zoom.ikki img{width:min(1000px,46vw)}
+.zoom .yop{position:fixed;top:12px;right:16px;color:#fff;background:rgba(255,255,255,.12);z-index:2}
+.zoom .yop:hover{background:rgba(255,255,255,.22)}
+
+.yuklanmoqda{position:fixed;inset:0;z-index:0;display:grid;place-items:center;font-size:13px;color:var(--xira);pointer-events:none;transition:opacity .3s}
+
+@media (max-width:760px){
+  :root{--bar:52px;--past:56px}
+  .bar{padding:0 10px;gap:8px}
+  .nom span{display:none}
+  .nom b{font-size:14px}
+  .bar .belgi{display:none}
+  .jildlar button{padding:5px 10px;font-size:12px}
+  .ik{width:34px;height:34px}
+  .tugmalar .pdf,.tugmalar .ekr{display:none}
+  .str{display:none}
+  .past input{width:58vw}
+}
+@media (prefers-reduced-motion:reduce){.varaq,.yuz::after{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="nom"><b>Arab tili fonetikasi</b><span>Muhammadamin Nuretdin · ichki dizayn</span></div>
+  <div class="jildlar" role="group" aria-label="Jild"></div>
+  <div class="bosh"></div>
+  <div class="belgi" id="belgiT" aria-live="polite"></div>
+  <div class="tugmalar">
+    <button class="ik" id="eskizT" title="Barça betlar" aria-label="Barça betlar"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="7" rx="1"/><rect x="14" y="4" width="6" height="7" rx="1"/><rect x="4" y="14" width="6" height="7" rx="1"/><rect x="14" y="14" width="6" height="7" rx="1"/></svg></button>
+    <button class="ik" id="zoomT" title="Kattalaştiriş" aria-label="Kattalaştiriş"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5"/></svg></button>
+    <button class="ik ekr" id="ekranT" title="Töliq ekran" aria-label="Töliq ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <a class="ik pdf" id="pdfT" title="PDF yuklab oliş" aria-label="PDF yuklab oliş" download><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg></a>
+  </div>
+</header>
+
+<main class="sahna" id="sahna">
+  <div class="kitob" id="kitob">
+    <div class="bet chap" id="betCh"><img alt=""></div>
+    <div class="bet ong" id="betOn"><img alt=""></div>
+    <div class="varaq" id="varaq"><div class="yuz old"><img alt=""></div><div class="yuz orqa"><img alt=""></div></div>
+  </div>
+</main>
+<div class="yuklanmoqda" id="yukl">Yuklanmoqda…</div>
+
+<button class="str ch" id="oldT" aria-label="Oldingi bet"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+<button class="str on" id="keyT" aria-label="Keyingi bet"><svg viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button>
+
+<footer class="past">
+  <input type="range" id="surgi" min="1" value="1" aria-label="Bet">
+  <div class="belgi" id="belgiP"></div>
+</footer>
+
+<div class="qatlam eskiz" id="eskiz" role="dialog" aria-label="Barça betlar">
+  <div class="sar"><b id="eskizNom"></b><button class="ik" data-yop aria-label="Yopiş"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="panjara" id="panjara"></div>
+</div>
+<div class="qatlam zoom" id="zoom" role="dialog" aria-label="Kattalaştirilgan bet">
+  <button class="ik yop" data-yop aria-label="Yopiş"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="ichi" id="zoomIchi"></div>
+</div>
+
+<script>
+const JILDLAR = [{"k": "jild1", "nom": "1-jild", "darslar": "1–20-darslar", "rang": "#2a63d4", "n": 17}, {"k": "jild2", "nom": "2-jild", "darslar": "21–44-darslar", "rang": "#14916a", "n": 12}];
+const T = 720;                                  // varaq aylanişi, ms
+const $ = id => document.getElementById(id);
+const kitob = $("kitob"), varaq = $("varaq"), betCh = $("betCh"), betOn = $("betOn");
+let J = JILDLAR[0], bet = 1, ikki = true, band = false;
+const pad = n => String(n).padStart(3, "0");
+const src = (n, e) => n ? `${J.k}/${e ? "e" : ""}${pad(n)}.webp` : "";
+
+// yoyilmalar: [0,1], [2,3], [4,5] …  (muqova kabi 1-bet ongda yolğiz)
+const yoy = n => n <= 1 ? [0, 1] : [n - (n % 2), n - (n % 2) + 1 <= J.n ? n - (n % 2) + 1 : 0];
+const joriy = () => ikki ? yoy(bet) : [bet];
+
+function qoy(el, n) {
+  const img = el.querySelector("img");
+  el.classList.toggle("bosh-bet", !n);
+  if (!n) { img.removeAttribute("src"); img.style.visibility = "hidden"; return; }
+  img.style.visibility = ""; if (img.getAttribute("src") !== src(n)) img.src = src(n);
+  img.alt = `${n}-bet`;
+}
+
+function olcham() {
+  const s = $("sahna").getBoundingClientRect();
+  ikki = innerWidth >= 900;
+  kitob.classList.toggle("yakka", !ikki);
+  const pw = ikki ? 2 : 1, oq = ikki ? 120 : 24;
+  let h = s.height - 24, w = h * 210 / 297;
+  if (w * pw > s.width - oq) { w = (s.width - oq) / pw; h = w * 297 / 210; }
+  kitob.style.setProperty("--w", w + "px"); kitob.style.setProperty("--h", h + "px");
+  document.documentElement.style.setProperty("--t", T + "ms");
+  kitob.style.width = w * pw + "px"; kitob.style.height = h + "px";
+}
+
+function chiz() {
+  const [a, b] = joriy();
+  if (ikki) {
+    qoy(betCh, a); qoy(betOn, b);
+    // yolğiz bet (muqova yoki oxirgi) – kitob markazda turadi
+    const w = parseFloat(kitob.style.getPropertyValue("--w"));
+    kitob.style.transform = !a ? `translateX(${-w / 2}px)` : !b ? `translateX(${w / 2}px)` : "";
+  } else { qoy(betCh, bet); betOn.style.display = "none"; kitob.style.transform = ""; }
+  betOn.style.display = ikki ? "" : "none";
+  const matn = ikki ? (a && b ? `${a}–${b}` : `${a || b}`) : `${bet}`;
+  $("belgiT").textContent = `${matn} / ${J.n}`;
+  $("belgiP").textContent = `${matn} / ${J.n}`;
+  $("surgi").max = J.n; $("surgi").value = bet;
+  $("oldT").disabled = bet <= 1;
+  $("keyT").disabled = ikki ? !(b && b < J.n) : bet >= J.n;
+  history.replaceState(null, "", `#${J.k}/${bet}`);
+  oldindan();
+}
+
+function oldindan() {
+  const s = new Set();
+  for (let d = -3; d <= 4; d++) { const n = bet + d; if (n >= 1 && n <= J.n) s.add(n); }
+  s.forEach(n => { const i = new Image(); i.src = src(n); });
+}
+
+function kel(yangi) {                      // yangi betga (animatsiyasiz)
+  bet = Math.max(1, Math.min(J.n, yangi)); chiz();
+}
+
+function aylan(yon) {                      // yon: +1 keyingi, -1 oldingi
+  if (band) return;
+  if (!ikki) {
+    const n = bet + yon; if (n < 1 || n > J.n) return;
+    const img = betCh.querySelector("img");
+    band = true;
+    img.style.transition = "opacity .18s, transform .18s"; img.style.opacity = 0; img.style.transform = `translateX(${-yon * 16}px)`;
+    setTimeout(() => {
+      bet = n; chiz(); img.style.transition = "none"; img.style.transform = `translateX(${yon * 16}px)`;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        img.style.transition = "opacity .2s, transform .2s"; img.style.opacity = 1; img.style.transform = "";
+        setTimeout(() => band = false, 200);
+      }));
+    }, 180);
+    return;
+  }
+  const [a, b] = yoy(bet);
+  const kn = yon > 0 ? (b ? b + 1 : 0) : (a ? a - 1 : 0);
+  if (kn < 1 || kn > J.n) return;
+  const [a2, b2] = yoy(kn);
+  const old = varaq.querySelector(".old img"), orqa = varaq.querySelector(".orqa img");
+  band = true;
+  varaq.className = "varaq " + (yon > 0 ? "ong" : "chap");
+  if (yon > 0) { old.src = src(b); orqa.src = src(a2); qoy(betOn, b2); }
+  else { old.src = src(a); orqa.src = src(b2); qoy(betCh, a2); }
+  varaq.style.transition = "none"; varaq.style.transform = "rotateY(0deg)"; varaq.style.display = "block";
+  const w = parseFloat(kitob.style.getPropertyValue("--w"));
+  const sil = !a2 ? -w / 2 : !b2 ? w / 2 : 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const eg = `${T}ms cubic-bezier(.35,.05,.2,1)`;
+    varaq.style.transition = `transform ${eg}`; varaq.classList.add("yur");
+    varaq.style.transform = `rotateY(${yon > 0 ? -180 : 180}deg)`;
+    kitob.style.transition = `transform ${eg}`; kitob.style.transform = sil ? `translateX(${sil}px)` : "";
+  }));
+  setTimeout(() => {
+    bet = kn; chiz(); varaq.style.display = "none"; varaq.classList.remove("yur"); kitob.style.transition = ""; band = false;
+  }, T + 30);
+}
+
+// jild tanlaş
+function jildQoy(k, b) {
+  J = JILDLAR.find(j => j.k === k) || JILDLAR[0];
+  document.documentElement.style.setProperty("--acc", J.rang);
+  document.querySelectorAll(".jildlar button").forEach(x => x.setAttribute("aria-pressed", x.dataset.k === J.k));
+  $("pdfT").href = `${J.k}/${J.k}.pdf`;
+  $("eskizNom").textContent = `${J.nom} · ${J.darslar} · ${J.n} bet`;
+  kel(b || 1);
+}
+const jl = document.querySelector(".jildlar");
+JILDLAR.forEach(j => {
+  const b = document.createElement("button"); b.textContent = j.nom; b.dataset.k = j.k;
+  b.onclick = () => { if (J.k !== j.k) jildQoy(j.k, 1); }; jl.appendChild(b);
+});
+
+// eskizlar
+function eskizOch() {
+  const p = $("panjara"); p.innerHTML = "";
+  const jr = new Set(joriy());
+  for (let n = 1; n <= J.n; n++) {
+    const b = document.createElement("button");
+    b.innerHTML = `<img loading="lazy" src="${src(n, 1)}" alt=""><span>${n}</span>`;
+    if (jr.has(n)) b.classList.add("joriy");
+    b.onclick = () => { yop(); kel(n); };
+    p.appendChild(b);
+  }
+  $("eskiz").classList.add("ochiq");
+  const j = p.querySelector(".joriy"); if (j) j.scrollIntoView({block: "center"});
+}
+function zoomOch(n) {
+  const ichi = $("zoomIchi"); ichi.innerHTML = "";
+  const ls = n ? [n] : joriy().filter(Boolean);
+  ls.forEach(k => { const i = new Image(); i.src = src(k); i.alt = `${k}-bet`; ichi.appendChild(i); });
+  $("zoom").classList.toggle("ikki", ls.length > 1 && innerWidth >= 900);
+  $("zoom").classList.add("ochiq"); $("zoom").scrollTo(0, 0);
+}
+function yop() { document.querySelectorAll(".qatlam").forEach(q => q.classList.remove("ochiq")); }
+document.querySelectorAll("[data-yop]").forEach(b => b.onclick = yop);
+$("zoom").addEventListener("click", e => { if (e.target.id === "zoom" || e.target.classList.contains("ichi")) yop(); });
+
+$("oldT").onclick = () => aylan(-1);
+$("keyT").onclick = () => aylan(1);
+$("eskizT").onclick = eskizOch;
+$("zoomT").onclick = () => zoomOch();
+$("ekranT").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+$("surgi").oninput = e => kel(+e.target.value);
+betCh.addEventListener("dblclick", () => zoomOch(joriy()[0] || null));
+betOn.addEventListener("dblclick", () => zoomOch(joriy()[1] || null));
+// betning öng/çap yarmini bosiş – varaqlaş
+$("sahna").addEventListener("click", e => {
+  if (e.detail > 1) return;
+  const r = kitob.getBoundingClientRect();
+  if (e.clientY < r.top || e.clientY > r.bottom) return;
+  const x = (e.clientX - r.left) / r.width;
+  if (x > .5 && x <= 1.05) aylan(1); else if (x >= -.05 && x <= .5) aylan(-1);
+});
+addEventListener("keydown", e => {
+  if (e.key === "Escape") return yop();
+  if (document.querySelector(".qatlam.ochiq")) return;
+  if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); aylan(1); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); aylan(-1); }
+  else if (e.key === "Home") kel(1); else if (e.key === "End") kel(J.n);
+});
+let tx = null, ty = null;
+$("sahna").addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive: true});
+$("sahna").addEventListener("touchend", e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) aylan(dx < 0 ? 1 : -1);
+}, {passive: true});
+addEventListener("resize", () => { olcham(); chiz(); });
+addEventListener("hashchange", () => {
+  const m = location.hash.match(/^#(jild\d)\/(\d+)/); if (m && (m[1] !== J.k || +m[2] !== bet)) jildQoy(m[1], +m[2]);
+});
+
+olcham();
+const m = location.hash.match(/^#(jild\d)\/(\d+)/);
+jildQoy(m ? m[1] : JILDLAR[0].k, m ? +m[2] : 1);
+betOn.querySelector("img").addEventListener("load", () => $("yukl").style.opacity = 0, {once: true});
+betCh.querySelector("img").addEventListener("load", () => $("yukl").style.opacity = 0, {once: true});
+setTimeout(() => $("yukl").style.opacity = 0, 2500);
+</script>
+</body>
+</html>
