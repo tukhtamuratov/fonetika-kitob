@@ -24,9 +24,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .nom{display:flex;flex-direction:column;line-height:1.15;min-width:0}
 .nom b{font-size:15px;font-weight:600;white-space:nowrap}
 .nom span{font-size:12px;color:var(--xira);white-space:nowrap}
-.jildlar{display:flex;background:rgba(255,255,255,.55);border:1px solid var(--chiziq);border-radius:999px;padding:3px;gap:2px}
-.jildlar button{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--xira);transition:background .2s,color .2s}
+.jildlar,.darslar{display:flex;background:rgba(255,255,255,.55);border:1px solid var(--chiziq);border-radius:999px;padding:3px;gap:2px}
+.jildlar button,.darslar button{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--xira);transition:background .2s,color .2s}
 .jildlar button[aria-pressed="true"]{background:var(--acc);color:#fff}
+.darslar{background:none}
+.darslar button[aria-pressed="true"]{background:color-mix(in srgb,var(--acc) 14%,#fff);color:var(--acc)}
 .bosh{flex:1}
 .belgi{font-size:13px;color:var(--xira);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tugmalar{display:flex;gap:4px}
@@ -108,7 +110,8 @@ a.ik{text-decoration:none}
   .nom span{display:none}
   .nom b{font-size:14px}
   .bar .belgi{display:none}
-  .jildlar button{padding:5px 10px;font-size:12px}
+  .nom{display:none}
+  .jildlar button,.darslar button{padding:5px 9px;font-size:12px}
   .ik{width:34px;height:34px}
   .tugmalar .pdf,.tugmalar .ekr{display:none}
   .str{display:none}
@@ -121,6 +124,7 @@ a.ik{text-decoration:none}
 <header class="bar">
   <div class="nom"><b>Arab tili fonetikasi</b><span>Muhammadamin Nuretdin · ichki dizayn</span></div>
   <div class="jildlar" role="group" aria-label="Jild"></div>
+  <div class="darslar" role="group" aria-label="Dars"></div>
   <div class="bosh"></div>
   <div class="belgi" id="belgiT" aria-live="polite"></div>
   <div class="tugmalar">
@@ -158,7 +162,7 @@ a.ik{text-decoration:none}
 </div>
 
 <script>
-const JILDLAR = [{"k": "jild1", "nom": "1-jild", "darslar": "2-dars", "rang": "#2a63d4", "n": 12, "v": "20261231200843", "f0": 17, "s": 0}, {"k": "jild2", "nom": "2-jild", "darslar": "22-dars", "rang": "#14916a", "n": 6, "v": "20261231200843", "f0": 10, "s": 1}];
+const JILDLAR = [{"k": "jild1-d1", "jild": "jild1", "dars": 1, "nom": "1-jild", "rang": "#2a63d4", "n": 13, "v": "20261231201414", "f0": 4, "s": 1, "darslar": "1-dars"}, {"k": "jild1-d2", "jild": "jild1", "dars": 2, "nom": "1-jild", "rang": "#2a63d4", "n": 12, "v": "20261231201414", "f0": 17, "s": 0, "darslar": "2-dars"}, {"k": "jild2-d21", "jild": "jild2", "dars": 21, "nom": "2-jild", "rang": "#14916a", "n": 6, "v": "20261231201414", "f0": 4, "s": 1, "darslar": "21-dars"}, {"k": "jild2-d22", "jild": "jild2", "dars": 22, "nom": "2-jild", "rang": "#14916a", "n": 6, "v": "20261231201414", "f0": 10, "s": 1, "darslar": "22-dars"}];
 const T = 720;                                  // varaq aylanişi, ms
 const $ = id => document.getElementById(id);
 const kitob = $("kitob"), varaq = $("varaq"), betCh = $("betCh"), betOn = $("betOn");
@@ -264,16 +268,27 @@ function aylan(yon) {                      // yon: +1 keyingi, -1 oldingi
 function jildQoy(k, b) {
   J = JILDLAR.find(j => j.k === k) || JILDLAR[0];
   document.documentElement.style.setProperty("--acc", J.rang);
-  document.querySelectorAll(".jildlar button").forEach(x => x.setAttribute("aria-pressed", x.dataset.k === J.k));
+  document.querySelectorAll(".jildlar button").forEach(x => x.setAttribute("aria-pressed", x.dataset.j === J.jild));
+  const dl = document.querySelector(".darslar"); dl.innerHTML = "";
+  JILDLAR.filter(j => j.jild === J.jild).forEach(j => {
+    const b = document.createElement("button"); b.textContent = j.darslar; b.dataset.k = j.k;
+    b.setAttribute("aria-pressed", j.k === J.k);
+    b.onclick = () => { if (J.k !== j.k) jildQoy(j.k, 1); }; dl.appendChild(b);
+  });
   $("pdfT").href = `${J.k}/${J.k}.pdf?v=${J.v}`;
   $("eskizNom").textContent = `${J.nom} · ${J.darslar} · ${J.n} bet`;
   kel(b || 1);
 }
 const jl = document.querySelector(".jildlar");
-JILDLAR.forEach(j => {
-  const b = document.createElement("button"); b.textContent = j.nom; b.dataset.k = j.k;
-  b.onclick = () => { if (J.k !== j.k) jildQoy(j.k, 1); }; jl.appendChild(b);
+// har jildda oxirgi (hozir ustida işlanayotgan) dars – sukut
+const oxirgi = jd => JILDLAR.filter(j => j.jild === jd).pop();
+[...new Set(JILDLAR.map(j => j.jild))].forEach(jd => {
+  const b = document.createElement("button"); b.textContent = oxirgi(jd).nom; b.dataset.j = jd;
+  b.onclick = () => { if (J.jild !== jd) jildQoy(oxirgi(jd).k, 1); }; jl.appendChild(b);
 });
+// #jild1-d2/5 yoki eski #jild1/5 (-> o'şa jildning oxirgi darsi)
+const hashOq = () => { const m = location.hash.match(/^#(jild\d)(-d\d+)?\/(\d+)/); if (!m) return null;
+  const j = JILDLAR.find(x => x.k === m[1] + (m[2] || "")) || oxirgi(m[1]); return j ? [j.k, +m[3]] : null; };
 
 // eskizlar
 function eskizOch() {
@@ -332,12 +347,12 @@ $("sahna").addEventListener("touchend", e => {
 }, {passive: true});
 addEventListener("resize", () => { olcham(); chiz(); });
 addEventListener("hashchange", () => {
-  const m = location.hash.match(/^#(jild\d)\/(\d+)/); if (m && (m[1] !== J.k || +m[2] !== bet)) jildQoy(m[1], +m[2]);
+  const h = hashOq(); if (h && (h[0] !== J.k || h[1] !== bet)) jildQoy(h[0], h[1]);
 });
 
 olcham();
-const m = location.hash.match(/^#(jild\d)\/(\d+)/);
-jildQoy(m ? m[1] : JILDLAR[0].k, m ? +m[2] : 1);
+const h0 = hashOq();
+jildQoy(h0 ? h0[0] : oxirgi(JILDLAR[0].jild).k, h0 ? h0[1] : 1);
 betOn.querySelector("img").addEventListener("load", () => $("yukl").style.opacity = 0, {once: true});
 betCh.querySelector("img").addEventListener("load", () => $("yukl").style.opacity = 0, {once: true});
 setTimeout(() => $("yukl").style.opacity = 0, 2500);
